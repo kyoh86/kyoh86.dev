@@ -39,3 +39,19 @@ $ GIT_USER=<Your GitHub username> yarn deploy
 ```
 
 If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+
+## 一時ファイル共有
+
+```sh
+npm run share -- "/path/to/渡すファイル.zip"
+```
+
+アップロードが完了すると `https://kyoh86.dev/share/…/ファイル名` が表示されます。
+リンクを知っている人は、アップロード完了から7日間ダウンロードできます。途中からの再開にも対応しています。
+期限後は Pages Function が 404 を返し、R2 のライフサイクルルールがファイルを削除します。
+
+送信には AWS CLI の `kyoh86-share` プロファイルを使います。別の端末で使うときは、
+非公開 R2 バケット `kyoh86-dev-share` の Object Read & Write キーを
+`aws configure --profile kyoh86-share` で設定してください。
+AWS CLI は大きなファイルをマルチパートで R2 に直接アップロードします。
+配信には Cloudflare Pages プロジェクト `kyoh86-dev` の本番 R2 バインディング `SHARED_FILES` を使います。
