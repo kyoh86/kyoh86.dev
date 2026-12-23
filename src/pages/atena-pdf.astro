@@ -1,0 +1,168 @@
+---
+import '../atena-pdf/style.css'
+---
+
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  <title>宛名PDF | 角形2号・長形3号の封筒に宛名を印刷</title>
+  <meta name="description" content="角形2号、長形3号の封筒に印刷できる宛名PDFを作成。縦書き・横書きに対応し、入力した情報はブラウザの中だけで処理します。">
+  <link rel="preload" href="/atena-pdf/fonts/SourceHanSerifJP-Regular.otf" as="fetch" crossorigin>
+  <link rel="icon" href="/atena-pdf/mark.svg">
+  <script src="../atena-pdf/main.ts"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="letter" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1.1.6-1.5 1-1.5 2.1m0 3h.01"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></symbol>
+    <symbol id="sender" viewBox="0 0 24 24"><path d="m21.5 2.5-7.3 19-4.1-8-8-4.1zM10 13.5l11.5-11"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12s4-7.5 10.5-7.5S22.5 12 22.5 12s-4 7.5-10.5 7.5S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="adjust" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="vertical" viewBox="0 0 24 24"><path d="M17 4v16m-3-3 3 3 3-3M10 4v16M5 4v11"/></symbol>
+    <symbol id="horizontal" viewBox="0 0 24 24"><path d="M4 6h16m-3-3 3 3-3 3M4 13h16M4 18h11"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7" stroke-width="3"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap">
+      <h1><img src="/atena-pdf/mark.svg" alt="" width="38" height="38">宛名PDF</h1>
+      <div class="header-tools">
+        <span><svg><use href="#lock"/></svg>入力内容はブラウザ内でのみ処理されます</span>
+        <button id="show-help"><svg><use href="#help"/></svg>使い方</button>
+      </div>
+    </div>
+  </header>
+  <noscript>宛名PDFを使うにはJavaScriptを有効にしてください。</noscript>
+  <main class="wrap">
+    <form id="editor" autocomplete="off" novalidate>
+      <section>
+        <div class="row">
+          <h2><svg><use href="#letter"/></svg>封筒の設定</h2>
+          <a class="jump" href="#preview"><svg><use href="#eye"/></svg>プレビュー</a>
+        </div>
+        <div class="size choices" role="radiogroup" aria-label="封筒のサイズ">
+          <label>
+            <input type="radio" name="size" value="kaku2" checked>
+            <svg class="sample" viewBox="0 0 38 50" aria-hidden="true">
+              <path d="M2 2h34v46H2zM2 8h34"/><path d="m2 2 5 6h24l5-6"/><path class="cells" d="M18 13h6m2 0h7"/>
+            </svg>
+            <span>角形2号<small>A4 折らずに</small></span>
+            <svg class="tick"><use href="#check"/></svg>
+          </label>
+          <label>
+            <input type="radio" name="size" value="naga3">
+            <svg class="sample" viewBox="0 0 38 50" aria-hidden="true">
+              <path d="M7 2h24v46H7zM7 8h24"/><path d="m7 2 4 6h16l4-6"/><path class="cells" d="M15 13h5m2 0h6"/>
+            </svg>
+            <span>長形3号<small>A4 三つ折り</small></span>
+            <svg class="tick"><use href="#check"/></svg>
+          </label>
+        </div>
+        <div class="direction choices" role="radiogroup" aria-label="文字の向き">
+          <label><input type="radio" name="direction" value="vertical" checked><svg><use href="#vertical"/></svg>縦書き</label>
+          <label><input type="radio" name="direction" value="horizontal"><svg><use href="#horizontal"/></svg>横書き</label>
+        </div>
+      </section>
+      <section>
+        <div class="row">
+          <h2><svg><use href="#user"/></svg>宛先</h2>
+          <button type="button" id="clear"><svg><use href="#reset"/></svg>クリア</button>
+        </div>
+        <div class="fields">
+          <div class="zip-row">
+            <label>郵便番号<span class="zip"><input name="zip" placeholder="100-0005" inputmode="numeric" maxlength="16"></span></label>
+            <label>郵便番号枠
+              <select name="frame">
+                <option value="print">枠も印刷する</option>
+                <option value="existing">数字のみ（枠印刷済み）</option>
+                <option value="none">枠なし（ハイフン付き）</option>
+              </select>
+            </label>
+          </div>
+          <label>住所<input required name="address" placeholder="東京都千代田区丸の内1-2-3" maxlength="90"></label>
+          <label>建物名・部屋番号<input name="building" placeholder="丸の内ビル 5階" maxlength="90"></label>
+          <label>会社名・部署名<input name="company" placeholder="株式会社あおば企画" maxlength="90"></label>
+          <div class="name-row">
+            <label>氏名<input name="name" placeholder="山田 太郎" maxlength="70"></label>
+            <label>敬称<select name="honorific">
+              <option>様</option><option>御中</option><option>先生</option><option>殿</option><option>各位</option><option value="">なし</option>
+            </select></label>
+          </div>
+        </div>
+      </section>
+      <details id="from">
+        <summary><svg><use href="#sender"/></svg>差出人<span>任意</span></summary>
+        <div class="fields">
+          <p>封筒の表面左下に横書きで印刷します。</p>
+          <label>郵便番号<span class="zip"><input name="fromZip" inputmode="numeric" maxlength="16"></span></label>
+          <label>住所<input name="fromAddress" maxlength="90"></label>
+          <label>建物名・部屋番号<input name="fromBuilding" maxlength="90"></label>
+          <label>会社名・部署名<input name="fromCompany" maxlength="90"></label>
+          <label>氏名<input name="fromName" maxlength="70"></label>
+          <button type="button" id="clear-from">差出人をクリア</button>
+        </div>
+      </details>
+      <details id="options">
+        <summary><svg><use href="#adjust"/></svg>印刷の詳細設定</summary>
+        <div class="fields">
+          <label class="checkbox"><input type="checkbox" name="kanji" checked>縦書きの住所と建物名の数字を漢数字にする</label>
+          <div class="offsets">
+            <label>左右の調整（mm）<input type="number" name="x" min="-5" max="5" step="0.5" value="0"></label>
+            <label>上下の調整（mm）<input type="number" name="y" min="-5" max="5" step="0.5" value="0"></label>
+          </div>
+          <p>正の値で右・下に、負の値で左・上に移動します。各方向に5 mmまで調整できます。</p>
+        </div>
+      </details>
+    </form>
+    <section id="preview" aria-label="印刷プレビュー">
+      <div class="stage">
+        <div class="row">
+          <h2><svg><use href="#eye"/></svg>プレビュー<span id="example">入力例</span></h2>
+          <button id="enlarge" aria-label="プレビューを拡大" title="プレビューを拡大"><svg><use href="#expand"/></svg></button>
+        </div>
+        <div class="desk">
+          <div class="sheet">
+            <div class="measure height"><span>332 mm</span></div>
+            <div class="measure width"><span>240 mm</span></div>
+            <div class="paper">
+              <img class="stamp" src="/atena-pdf/stamp.svg" alt="">
+              <svg id="output" role="img" aria-label="宛名の印刷イメージ"></svg>
+            </div>
+          </div>
+          <p id="loading" role="status">源ノ明朝を読み込み中…</p>
+        </div>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <button class="primary" type="submit" form="editor" id="save" disabled>
+        <svg><use href="#download"/></svg><span>PDFをダウンロード</span>
+      </button>
+      <p class="note">印刷時は、倍率を「実際のサイズ（100%）」に設定してください。</p>
+      <p class="mobile-privacy"><svg><use href="#lock"/></svg>入力内容はブラウザ内でのみ処理されます</p>
+    </section>
+  </main>
+  <footer class="wrap"><a href="https://github.com/kyoh86/kyoh86.dev/tree/main/src/atena-pdf">GitHub</a><a href="/atena-pdf/fonts/LICENSE.txt">源ノ明朝 ライセンス</a></footer>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="row"><h2 id="help-title">使い方</h2><button aria-label="閉じる" class="close"><svg><use href="#close"/></svg></button></div>
+    <ol>
+      <li>封筒のサイズと文字の向きを選びます。A4を折らずに入れる場合は角形2号、三つ折りなら長形3号です。</li>
+      <li>住所と、氏名または会社名を入力します。会社宛ては氏名を空欄にし、敬称に「御中」を選んでください。入力例と切手のイラストはPDFに含まれません。</li>
+      <li>赤い枠がある封筒には「数字のみ」を選びます。枠の位置は<a href="https://www.post.japanpost.jp/service/search/zipcode/zipmanual/p05.html" target="_blank" rel="noopener noreferrer">日本郵便の寸法</a>に合わせています。</li>
+      <li>PDFを保存し、封筒と同じ用紙サイズで倍率100%を指定します。角形2号（240 × 332 mm）はA4より大きいため、プリンターの対応サイズをご確認ください。</li>
+      <li>まず普通紙などで試し刷りし、ずれる場合は「印刷の詳細設定」で印字位置を調整してください。</li>
+    </ol>
+    <p>入力内容はサーバーに送信せず、アプリ内にも保存しません。PDFの文字は源ノ明朝の輪郭で描画されるため、テキストの選択や検索はできません。</p>
+  </dialog>
+  <dialog id="zoom" aria-label="拡大プレビュー">
+    <button aria-label="閉じる" class="close"><svg><use href="#close"/></svg></button>
+    <div id="zoom-content"></div>
+  </dialog>
+</body>
+</html>
