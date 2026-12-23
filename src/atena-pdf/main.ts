@@ -3,6 +3,11 @@ import { layout, sizes, zipDigits, type Address, type Page, type Settings } from
 
 const form = document.querySelector<HTMLFormElement>('#editor')!
 const save = document.querySelector<HTMLButtonElement>('#save')!
+const printButton = document.querySelector<HTMLButtonElement>('#print')!
+const printSheet = document.querySelector<HTMLElement>('#print-sheet')!
+const printStyle = document.createElement('style')
+printStyle.media = 'print'
+document.head.append(printStyle)
 const loading = document.querySelector<HTMLElement>('#loading')!
 const error = document.querySelector<HTMLElement>('#error')!
 const sheet = document.querySelector<HTMLElement>('.sheet')!
@@ -39,15 +44,21 @@ function settings(): Settings {
   }
 }
 
-function render(page: Page, example: boolean) {
-  const { width, height } = page
+function setPaperSize(size: Settings['size']) {
+  const { name, width, height } = sizes[size]
   sheet.style.setProperty('--ratio', String(width / height))
   sheet.querySelector('.width span')!.textContent = width + ' mm'
   sheet.querySelector('.height span')!.textContent = height + ' mm'
-  paper.classList.toggle('naga3', width === sizes.naga3.width)
+  paper.classList.toggle('naga3', size === 'naga3')
+  document.querySelector('#paper-name')!.textContent = name
+  output.setAttribute('viewBox', '0 0 ' + width + ' ' + height)
+  printStyle.textContent = `@page { size: ${width}mm ${height}mm; margin: 0 }
+    #print-sheet { width: ${width}mm; height: ${height}mm }`
+}
+
+function render(page: Page, example: boolean) {
   paper.querySelector('img')!.hidden = !example
   document.querySelector<HTMLElement>('#example')!.hidden = !example
-  output.setAttribute('viewBox', '0 0 ' + width + ' ' + height)
   const fragment = document.createDocumentFragment()
   const ns = 'http://www.w3.org/2000/svg'
   for (const { x, y, width, height, stroke } of page.frames) {
@@ -88,6 +99,10 @@ function refresh(focus = false) {
   current = undefined
   form.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid')
   const config = settings()
+  if (sheet.dataset.size !== config.size) {
+    setPaperSize(config.size)
+    sheet.dataset.size = config.size
+  }
   const invalid = validate(config)
   const example = !Object.values(config.recipient).some(Boolean) && !config.sender
   if (example) config.recipient = address(false, true)
@@ -117,12 +132,28 @@ function refresh(focus = false) {
   }
 }
 
+// Also handle the browser's own print command. Only copy validated address
+// paths, never the sample, preview decorations, or form fields.
+window.addEventListener('beforeprint', () => {
+  refresh()
+  printSheet.replaceChildren()
+  if (!current) return
+  const copy = output.cloneNode(true) as SVGSVGElement
+  copy.removeAttribute('id')
+  printSheet.append(copy)
+})
+window.addEventListener('afterprint', () => printSheet.replaceChildren())
+
 form.addEventListener('input', () => refresh())
 form.addEventListener('submit', async event => {
   event.preventDefault()
   submitted = true
   refresh(true)
   if (!current) return
+  if (event.submitter === printButton) {
+    window.print()
+    return
+  }
   const page = current
   const size = field('size').value
   save.disabled = true
@@ -142,7 +173,7 @@ form.addEventListener('submit', async event => {
     showError('PDFを作成できませんでした。通信環境を確認してもう一度お試しください。')
   } finally {
     save.disabled = false
-    save.querySelector('span')!.textContent = 'PDFをダウンロード'
+    save.querySelector('span')!.textContent = 'PDFを保存'
   }
 })
 
@@ -164,7 +195,6 @@ document.querySelector('#show-help')!.addEventListener('click', () => {
 document.querySelector('#enlarge')!.addEventListener('click', () => {
   const copy = paper.cloneNode(true) as HTMLElement
   copy.querySelector('svg')!.removeAttribute('id')
-  copy.querySelector('svg')!.classList.add('enlarged')
   zoom.querySelector('#zoom-content')!.replaceChildren(copy)
   zoom.showModal()
   zoom.scrollTo(0, 0)
@@ -184,6 +214,7 @@ async function load() {
     font = fontkit.create(new Uint8Array(await response.arrayBuffer()))
     loading.hidden = true
     save.disabled = false
+    printButton.disabled = false
     refresh()
   } catch {
     loading.textContent = '読み込みに失敗しました'

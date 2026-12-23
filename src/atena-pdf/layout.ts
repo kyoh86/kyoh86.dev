@@ -1,13 +1,19 @@
 import type { Font } from '@pdf-lib/fontkit'
 
+const largePostal = { inset: 18, width: 10, height: 13.5, offsets: [0, 12, 24, 37, 49, 61, 73] }
+
 export const sizes = {
   kaku2: {
     name: '角形2号', width: 240, height: 332,
-    postal: { inset: 18, width: 10, height: 13.5, offsets: [0, 12, 24, 37, 49, 61, 73] },
+    postal: largePostal,
   },
   naga3: {
     name: '長形3号', width: 120, height: 235,
     postal: { inset: 8, width: 5.7, height: 8, offsets: [0, 7, 14, 21.6, 28.4, 35.2, 42] },
+  },
+  a4: {
+    name: 'A4用紙', width: 210, height: 297,
+    postal: largePostal,
   },
 }
 
@@ -58,7 +64,7 @@ export function verticalText(value: string, kanji: boolean) {
 export function layout(font: Font, settings: Settings): Page {
   const { width, height, postal } = sizes[settings.size]
   const { x, y, recipient, sender, honorific, frame } = settings
-  const large = settings.size === 'kaku2'
+  const large = settings.size !== 'naga3'
   const page: Page = { width, height, outlines: [], frames: [], warnings: [] }
   const missing = new Set<string>()
   const em = font.unitsPerEm

@@ -8,8 +8,8 @@ import '../atena-pdf/style.css'
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9f6">
-  <title>宛名PDF | 角形2号・長形3号の封筒に宛名を印刷</title>
-  <meta name="description" content="角形2号、長形3号の封筒に印刷できる宛名PDFを作成。縦書き・横書きに対応し、入力した情報はブラウザの中だけで処理します。">
+  <title>宛名PDF | 角形2号・長形3号の封筒やA4用紙に宛名を印刷</title>
+  <meta name="description" content="角形2号・長形3号の封筒や貼り付け用のA4用紙に、縦書き・横書きで宛名を印刷。PDFにも保存できます。入力した情報はブラウザの中だけで処理します。">
   <link rel="preload" href="/atena-pdf/fonts/SourceHanSerifJP-Regular.otf" as="fetch" crossorigin>
   <link rel="icon" href="/atena-pdf/mark.svg">
   <script src="../atena-pdf/main.ts"></script>
@@ -25,6 +25,7 @@ import '../atena-pdf/style.css'
     <symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12s4-7.5 10.5-7.5S22.5 12 22.5 12s-4 7.5-10.5 7.5S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol>
     <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="printer" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="adjust" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
     <symbol id="vertical" viewBox="0 0 24 24"><path d="M17 4v16m-3-3 3 3 3-3M10 4v16M5 4v11"/></symbol>
@@ -45,10 +46,10 @@ import '../atena-pdf/style.css'
     <form id="editor" autocomplete="off" novalidate>
       <section>
         <div class="row">
-          <h2><svg><use href="#letter"/></svg>封筒の設定</h2>
+          <h2><svg><use href="#letter"/></svg>用紙の設定</h2>
           <a class="jump" href="#preview"><svg><use href="#eye"/></svg>プレビュー</a>
         </div>
-        <div class="size choices" role="radiogroup" aria-label="封筒のサイズ">
+        <div class="size choices" role="radiogroup" aria-label="用紙サイズ">
           <label>
             <input type="radio" name="size" value="kaku2" checked>
             <svg class="sample" viewBox="0 0 38 50" aria-hidden="true">
@@ -63,6 +64,14 @@ import '../atena-pdf/style.css'
               <path d="M7 2h24v46H7zM7 8h24"/><path d="m7 2 4 6h16l4-6"/><path class="cells" d="M15 13h5m2 0h6"/>
             </svg>
             <span>長形3号<small>A4 三つ折り</small></span>
+            <svg class="tick"><use href="#check"/></svg>
+          </label>
+          <label>
+            <input type="radio" name="size" value="a4">
+            <svg class="sample" viewBox="0 0 38 50" aria-hidden="true">
+              <path d="M3 2h23l9 9v37H3zM10 22h18M10 28h18M10 34h11"/><path d="M26 2v9h9z"/>
+            </svg>
+            <span>A4用紙<small>貼り付け用</small></span>
             <svg class="tick"><use href="#check"/></svg>
           </label>
         </div>
@@ -101,7 +110,7 @@ import '../atena-pdf/style.css'
       <details id="from">
         <summary><svg><use href="#sender"/></svg>差出人<span>任意</span></summary>
         <div class="fields">
-          <p>封筒の表面左下に横書きで印刷します。</p>
+          <p>宛名面の左下に横書きで印刷します。</p>
           <label>郵便番号<span class="zip"><input name="fromZip" inputmode="numeric" maxlength="16"></span></label>
           <label>住所<input name="fromAddress" maxlength="90"></label>
           <label>建物名・部屋番号<input name="fromBuilding" maxlength="90"></label>
@@ -134,17 +143,22 @@ import '../atena-pdf/style.css'
             <div class="measure width"><span>240 mm</span></div>
             <div class="paper">
               <img class="stamp" src="/atena-pdf/stamp.svg" alt="">
-              <svg id="output" role="img" aria-label="宛名の印刷イメージ"></svg>
+              <svg id="output" class="artwork" role="img" aria-label="宛名の印刷イメージ"></svg>
             </div>
           </div>
           <p id="loading" role="status">源ノ明朝を読み込み中…</p>
         </div>
       </div>
       <p id="error" role="alert" hidden></p>
-      <button class="primary" type="submit" form="editor" id="save" disabled>
-        <svg><use href="#download"/></svg><span>PDFをダウンロード</span>
-      </button>
-      <p class="note">印刷時は、倍率を「実際のサイズ（100%）」に設定してください。</p>
+      <div class="actions">
+        <button type="submit" form="editor" id="save" disabled>
+          <svg><use href="#download"/></svg><span>PDFを保存</span>
+        </button>
+        <button class="primary" type="submit" form="editor" id="print" disabled>
+          <svg><use href="#printer"/></svg>印刷する
+        </button>
+      </div>
+      <p class="note">印刷設定で「<span id="paper-name">角形2号</span>」を選び、余白なし・倍率100%で印刷してください。</p>
       <p class="mobile-privacy"><svg><use href="#lock"/></svg>入力内容はブラウザ内でのみ処理されます</p>
     </section>
   </main>
@@ -152,10 +166,10 @@ import '../atena-pdf/style.css'
   <dialog id="help-dialog" aria-labelledby="help-title">
     <div class="row"><h2 id="help-title">使い方</h2><button aria-label="閉じる" class="close"><svg><use href="#close"/></svg></button></div>
     <ol>
-      <li>封筒のサイズと文字の向きを選びます。A4を折らずに入れる場合は角形2号、三つ折りなら長形3号です。</li>
-      <li>住所と、氏名または会社名を入力します。会社宛ては氏名を空欄にし、敬称に「御中」を選んでください。入力例と切手のイラストはPDFに含まれません。</li>
+      <li>封筒に直接印刷する場合は「角形2号」か「長形3号」を選びます。普通紙に印刷して封筒に貼る場合は「A4用紙」（210 × 297 mm）を選びます。</li>
+      <li>文字の向きを選び、住所と、氏名または会社名を入力します。会社宛ては氏名を空欄にし、敬称に「御中」を選んでください。入力例と切手のイラストは印刷にもPDFにも含まれません。</li>
       <li>赤い枠がある封筒には「数字のみ」を選びます。枠の位置は<a href="https://www.post.japanpost.jp/service/search/zipcode/zipmanual/p05.html" target="_blank" rel="noopener noreferrer">日本郵便の寸法</a>に合わせています。</li>
-      <li>PDFを保存し、封筒と同じ用紙サイズで倍率100%を指定します。角形2号（240 × 332 mm）はA4より大きいため、プリンターの対応サイズをご確認ください。</li>
+      <li>「印刷する」でブラウザの印刷画面が開きます。用紙サイズを確認し、余白なし・倍率100%で印刷してください。後で印刷する場合は「PDFを保存」を選びます。</li>
       <li>まず普通紙などで試し刷りし、ずれる場合は「印刷の詳細設定」で印字位置を調整してください。</li>
     </ol>
     <p>入力内容はサーバーに送信せず、アプリ内にも保存しません。PDFの文字は源ノ明朝の輪郭で描画されるため、テキストの選択や検索はできません。</p>
@@ -164,5 +178,6 @@ import '../atena-pdf/style.css'
     <button aria-label="閉じる" class="close"><svg><use href="#close"/></svg></button>
     <div id="zoom-content"></div>
   </dialog>
+  <div id="print-sheet" aria-hidden="true"></div>
 </body>
 </html>

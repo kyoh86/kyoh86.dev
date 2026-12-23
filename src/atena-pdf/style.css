@@ -13,7 +13,7 @@
 * { box-sizing: border-box }
 body, h1, h2, p { margin: 0 }
 [hidden] { display: none !important }
-svg:where(:not(#output,.enlarged)) { width: 1.28em; height: 1.28em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none }
+svg:where(:not(.artwork)) { width: 1.28em; height: 1.28em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none }
 svg.icons { position: absolute; width: 0; height: 0; overflow: hidden }
 button, input, select { color: inherit; font: inherit; border: 0; border-radius: 8px }
 button, summary, select, a, .choices label { cursor: pointer; -webkit-tap-highlight-color: transparent }
@@ -41,7 +41,7 @@ main { display: grid; grid-template-columns: minmax(395px, 42%) 1fr; align-items
 #editor section { padding-block: 23px }
 #editor section + section, details { border-top: 1px solid var(--edge) }
 h2 { font-size: 17px; gap: 9px; line-height: 26px; font-weight: 700; letter-spacing: .04em }
-h2 svg:where(:not(#output,.enlarged)) { width: 20px; height: 20px }
+h2 svg { width: 20px; height: 20px }
 .row { margin-bottom: 16px }
 .jump, .mobile-privacy { display: none }
 .choices, .zip-row, .name-row, .offsets { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
@@ -50,11 +50,12 @@ h2 svg:where(:not(#output,.enlarged)) { width: 20px; height: 20px }
   border-radius: 10px; transition: background-color .18s, border-color .18s;
 }
 .choices input { width: 1px; height: 1px; opacity: 0; position: absolute }
-.size label { gap: 13px; padding: 13px 15px; border: 1px solid #d6d6d0; font-size: 16px }
+.size { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px }
+.size label { flex-direction: column; text-align: center; gap: 5px; padding: 10px 3px; border: 1px solid #d6d6d0; font-size: 15px }
 .size label:hover { border-color: #c18d81 }
 .size label:has(:checked) { background: #fff5f1; border-color: var(--accent); box-shadow: inset 0 0 0 .5px var(--accent); color: #bc3726 }
 .size small { display: block; margin-top: 2px; font-weight: 450; font-size: 12px; color: var(--muted) }
-.size svg.sample { width: 32px; height: 43px; color: #898a82; stroke-width: 1.35; fill: #fff }
+.size svg.sample { width: 26px; height: 34px; color: #898a82; stroke-width: 1.5; fill: #fff }
 .sample path:nth-child(2) { fill: #f0f0eb }
 .size label:has(:checked) .sample { color: var(--accent) }
 .size label:has(:checked) .sample path:nth-child(2) { fill: #ffd6ca }
@@ -100,7 +101,7 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); m
 .paper { background: white; position: relative; width: 100%; height: 100%; box-shadow: 0 2px 4px #38332a12, 0 8px 18px #39332616, 0 0 0 1px #00000008 }
 .stamp { width: 19%; position: absolute; top: 5.4%; left: 6.5% }
 .naga3 .stamp { width: 25%; top: 5.1%; left: 7% }
-#output, .enlarged { width: 100%; height: 100%; display: block }
+.artwork { width: 100%; height: 100%; display: block }
 .measure { display: flex; align-items: center; gap: 9px; position: absolute; font-size: 12px; color: #6a6e67; letter-spacing: .035em; white-space: nowrap; font-variant-numeric: tabular-nums }
 .measure::before, .measure::after { content: ""; flex: 1 }
 .width { top: calc(100% + 14px); width: 100% }
@@ -112,9 +113,13 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); m
 .height::before { border-top: 1px solid #a6a99f }
 .height::after { border-bottom: 1px solid #a6a99f }
 #loading { position: absolute; font-size: 13px; color: var(--muted); background: #fff; padding: 8px }
-.primary { margin-top: 18px; width: 100%; font-size: 17px; font-weight: 650; letter-spacing: .045em; background: var(--accent); color: white; height: 56px; gap: 11px; border-radius: 11px; box-shadow: 0 2px 4px #64221113 }
+.actions { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.actions button { font-size: 16px; font-weight: 650; letter-spacing: .04em; height: 54px; border-radius: 11px; box-shadow: 0 2px 4px #64221113 }
+#save { background: white; color: var(--accent); border: 1px solid var(--accent) }
+#save:hover { background: #fff5f1 }
+.primary { background: var(--accent); color: white }
 .primary:hover { background: #ae3020; color: white }
-.primary:disabled { opacity: .65; cursor: wait }
+.actions button:disabled { opacity: .65; cursor: wait }
 .note { text-align: center; margin-top: 12px; font-size: 12px }
 #error { margin-top: 14px; color: #a72313; background: #fff1e8; border-radius: 8px; padding: 10px 15px; overflow-wrap: anywhere }
 footer { padding: 26px 0; display: flex; justify-content: center; gap: 18px; font-size: 12px }
@@ -132,7 +137,6 @@ dialog a { display: inline; color: var(--accent) }
   main { gap: 20px; grid-template-columns: 390px 1fr }
   .wrap { width: 95% }
   .stage { padding-inline: 16px }
-  .size label { padding-inline: 11px; gap: 8px }
   .size svg.tick { top: 7px; right: 7px; width: 14px; height: 14px }
 }
 @media (max-width: 820px) {
@@ -154,8 +158,7 @@ dialog a { display: inline; color: var(--accent) }
 }
 @media (max-width: 430px) {
   :root { --pad: 15px }
-  .size label { font-size: 14px; padding: 11px 7px; gap: 6px }
-  .size svg.sample { width: 28px; height: 40px }
+  .size label, .actions button { font-size: 14px }
   .size small { font-size: 11px }
   .size, .zip-row, .name-row { gap: 8px }
   .size svg.tick { top: 5px; right: 5px; width: 12px; height: 12px }
@@ -163,4 +166,17 @@ dialog a { display: inline; color: var(--accent) }
   select { padding-left: 9px; padding-right: 23px; background-position: right 7px center }
   .fields .zip input:not([type=checkbox]) { letter-spacing: normal; padding-left: 26px; padding-right: 4px }
   .zip::before { left: 8px }
+}
+
+#print-sheet { display: none }
+@media print {
+  :root { background: white }
+  body > :not(#print-sheet), dialog::backdrop { display: none !important }
+  #print-sheet {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    print-color-adjust: exact;
+  }
 }

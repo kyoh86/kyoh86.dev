@@ -32,6 +32,7 @@ test('縦書きの住所では長音と番地の区切りを区別する', () =>
 for (const [size, width, height, top, right] of [
   ['kaku2', 240, 332, 18, 18],
   ['naga3', 120, 235, 12, 8],
+  ['a4', 210, 297, 18, 18],
 ] as const) {
   test(size + ' の郵便番号は枠内に揃い、印刷済みの枠を省略しても位置が変わらない', () => {
     const page = layout(font, { ...defaults, size })

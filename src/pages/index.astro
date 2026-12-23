@@ -25,6 +25,13 @@ const recentPosts = (await getCollection('posts', ({ data }) => import.meta.env.
         <section class="link-category">
           <h2>Projects</h2>
           <div class="link-list">
+            <a href="/atena-pdf/" class="link">
+              <img src="/atena-pdf/mark.svg" width="24" height="24" alt="" />
+              <div class="link-info">
+                <h3>宛名PDF</h3>
+                <p>封筒やA4用紙への宛名印刷とPDF保存</p>
+              </div>
+            </a>
             <a href="/stream-ended/" class="link">
               <img src="/stream-ended/stream-ended.png" width="24" height="24" alt="" />
               <div class="link-info">
@@ -170,6 +177,18 @@ const recentPosts = (await getCollection('posts', ({ data }) => import.meta.env.
     flex: 1 1 0;
     margin: 0 1rem;
     min-width: 32rem;
+  }
+
+  @media (max-width: 38rem) {
+    main {
+      padding: 1rem;
+    }
+
+    .link-category {
+      flex-basis: 100%;
+      min-width: 0;
+      margin-inline: 0;
+    }
   }
 
   .link-list {
