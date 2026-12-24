@@ -1,5 +1,4 @@
-const lifetime = 7 * 24 * 60 * 60 * 1000;
-const shareID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/;
+import { isShareFilename, shareID, shareLifetime } from '../../../src/lib/shared-files.js';
 
 // Ignore unsupported range units and multi-range requests. Browsers resume
 // downloads with a single byte range.
@@ -33,11 +32,11 @@ export async function onRequest({ request, params, env }) {
   } catch {
     return empty(404);
   }
-  if (!name || /[/\\\x00-\x1f\x7f]/.test(name)) return empty(404);
+  if (!isShareFilename(name)) return empty(404);
 
   const key = `shares/${params.id}/${name}`;
   const file = await env.SHARED_FILES.head(key);
-  if (!file || Date.now() >= file.uploaded.getTime() + lifetime) return empty(404);
+  if (!file || Date.now() >= file.uploaded.getTime() + shareLifetime) return empty(404);
 
   const modified = file.uploaded.toUTCString();
   headers.set('ETag', file.httpEtag);
