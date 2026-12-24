@@ -50,7 +50,13 @@ npm run share -- "/path/to/渡すファイル.zip"
 リンクを知っている人は、アップロード完了から7日間ダウンロードできます。途中からの再開にも対応しています。
 期限後は Pages Function が 404 を返し、R2 のライフサイクルルールがファイルを削除します。
 
-送信には AWS CLI の `kyoh86-share` プロファイルを使います。別の端末で使うときは、
+現在ダウンロードできる共有 URL は、次のコマンドで1行ずつ表示できます。以前この端末以外からアップロードした分も対象です。
+
+```sh
+npm run --silent share:list
+```
+
+アップロード・一覧には AWS CLI の `kyoh86-share` プロファイルを使います。別の端末で使うときは、
 非公開 R2 バケット `kyoh86-dev-share` の Object Read & Write キーを
 `aws configure --profile kyoh86-share` で設定してください。
 AWS CLI は大きなファイルをマルチパートで R2 に直接アップロードします。

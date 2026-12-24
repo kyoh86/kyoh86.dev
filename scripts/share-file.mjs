@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { statSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
-import { isShareFilename } from '../src/lib/shared-files.js';
+import { isShareFilename, shareID, shareLifetime } from '../src/lib/shared-files.js';
 
 const bucket = 'kyoh86-dev-share';
 const origin = 'https://kyoh86.dev';
@@ -38,14 +38,33 @@ function upload(path) {
   console.log(shareURL(id, name));
 }
 
+function listShares() {
+  let token;
+  do {
+    const args = ['s3api', 'list-objects-v2', '--bucket', bucket, '--prefix', 'shares/',
+      '--no-paginate', '--output', 'json'];
+    if (token) args.push('--continuation-token', token);
+    const page = JSON.parse(aws(args));
+    for (const { Key, LastModified } of page.Contents ?? []) {
+      const [, id, name, ...extra] = Key.split('/');
+      if (extra.length || !shareID.test(id) || !isShareFilename(name)) continue;
+      if (Date.parse(LastModified) + shareLifetime > Date.now()) console.log(shareURL(id, name));
+    }
+    token = page.NextContinuationToken;
+    if (page.IsTruncated && !token) throw new Error('R2 did not return the next page token.');
+  } while (token);
+}
+
 const args = process.argv.slice(2);
 try {
-  if (args[0] === '--' && args.length === 2) {
+  if (args[0] === '--list' && args.length === 1) {
+    listShares();
+  } else if (args[0] === '--' && args.length === 2) {
     upload(args[1]);
   } else if (args.length === 1 && args[0] !== '--') {
     upload(args[0]);
   } else {
-    throw new Error('Usage: npm run share -- <file>');
+    throw new Error('Usage: npm run share -- <file> | npm run share:list');
   }
 } catch (error) {
   console.error(error.message);
