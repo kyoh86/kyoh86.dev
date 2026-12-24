@@ -55,16 +55,29 @@ function listShares() {
   } while (token);
 }
 
+function deleteShare(input) {
+  const url = new URL(input);
+  const [, route, id, segment, ...extra] = url.pathname.replace(/\/$/, '').split('/');
+  const name = decodeURIComponent(segment ?? '');
+  if (url.origin !== origin || url.username || url.password || route !== 'share' ||
+      extra.length || !shareID.test(id) || !isShareFilename(name)) {
+    throw new Error('Specify one https://kyoh86.dev/share/ download URL.');
+  }
+  aws(['s3api', 'delete-object', '--bucket', bucket, '--key', `shares/${id}/${name}`]);
+}
+
 const args = process.argv.slice(2);
 try {
   if (args[0] === '--list' && args.length === 1) {
     listShares();
+  } else if (args[0] === '--delete' && args.length === 2) {
+    deleteShare(args[1]);
   } else if (args[0] === '--' && args.length === 2) {
     upload(args[1]);
-  } else if (args.length === 1 && args[0] !== '--') {
+  } else if (args.length === 1 && !['--delete', '--'].includes(args[0])) {
     upload(args[0]);
   } else {
-    throw new Error('Usage: npm run share -- <file> | npm run share:list');
+    throw new Error('Usage: npm run share -- <file> | npm run share:list | npm run share:delete -- <URL>');
   }
 } catch (error) {
   console.error(error.message);

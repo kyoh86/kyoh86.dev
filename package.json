@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "share": "node scripts/share-file.mjs --",
-    "share:list": "node scripts/share-file.mjs --list"
+    "share:list": "node scripts/share-file.mjs --list",
+    "share:delete": "node scripts/share-file.mjs --delete"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.0.3",

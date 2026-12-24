@@ -56,7 +56,13 @@ npm run share -- "/path/to/渡すファイル.zip"
 npm run --silent share:list
 ```
 
-アップロード・一覧には AWS CLI の `kyoh86-share` プロファイルを使います。別の端末で使うときは、
+期限前に共有を終了するには、一覧から URL を1本コピーして指定します。ファイルは R2 から削除され、以後その URL へのアクセスは 404 になります。
+
+```sh
+npm run share:delete -- '一覧からコピーしたURL'
+```
+
+アップロード・一覧・削除には AWS CLI の `kyoh86-share` プロファイルを使います。別の端末で使うときは、
 非公開 R2 バケット `kyoh86-dev-share` の Object Read & Write キーを
 `aws configure --profile kyoh86-share` で設定してください。
 AWS CLI は大きなファイルをマルチパートで R2 に直接アップロードします。
